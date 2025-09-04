@@ -1,0 +1,331 @@
+{% extends "base.html" %}
+
+{% block title %}Prenotazione - {{ professional.name }}{% endblock %}
+
+{% block content %}
+<div class="container booking-page">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="text-center">
+                <i class="fas fa-calendar-plus"></i> Prenota Servizio
+            </h1>
+            <div class="card">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-1 text-center">
+                            <i class="{{ professional.icon }} fa-2x" style="color: {{ professional.color }}"></i>
+                        </div>
+                        <div class="col-md-11">
+                            <h5 class="card-title mb-1">{{ professional.name }}</h5>
+                            <p class="card-text text-muted mb-0">
+                                {{ professional.description or 'Professionista qualificato e esperto' }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form method="POST" id="bookingForm">
+        <div class="row">
+            <!-- Customer Information -->
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-user"></i> Informazioni Cliente
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="customer_name" class="form-label">Nome Completo *</label>
+                            <input type="text" class="form-control" id="customer_name" name="customer_name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="customer_email" class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="customer_email" name="customer_email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="customer_phone" class="form-label">Telefono</label>
+                            <input type="tel" class="form-control" id="customer_phone" name="customer_phone">
+                        </div>
+                        <div class="mb-3">
+                            <label for="customer_address" class="form-label">Indirizzo</label>
+                            <textarea class="form-control" id="customer_address" name="customer_address" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Booking Details -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-calendar"></i> Dettagli Prenotazione
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="booking_date" class="form-label">Data Prenotazione *</label>
+                            <input type="date" class="form-control" id="booking_date" name="booking_date" required 
+                                   min="{{ min_date }}">
+                        </div>
+                        <div class="mb-3">
+                            <label for="notes" class="form-label">Note Aggiuntive</label>
+                            <textarea class="form-control" id="notes" name="notes" rows="3" 
+                                      placeholder="Descrivi brevemente il problema o specifica ulteriori dettagli..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <div class="alert alert-info">
+                                <h6 class="mb-2">
+                                    <i class="fas fa-gift"></i> Sconti Automatici
+                                </h6>
+                                <small>
+                                    <i class="fas fa-check"></i> 2 servizi = 5% di sconto<br>
+                                    <i class="fas fa-check"></i> 3 servizi = 10% di sconto<br>
+                                    <i class="fas fa-check"></i> 4+ servizi = 15% di sconto
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Services Selection -->
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-tools"></i> Seleziona Servizi
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if services %}
+                        {% for service in services %}
+                        <div class="service-item mb-3 p-3 border rounded" id="service_{{ service.id }}">
+                            <div class="row align-items-center">
+                                <div class="col-md-10">
+                                    <div class="form-check">
+                                        <input class="form-check-input service-checkbox" 
+                                               type="checkbox" 
+                                               value="{{ service.id }}"
+                                               id="service_{{ service.id }}" 
+                                               name="service_{{ service.id }}"
+                                               data-price="{{ service.price }}" 
+                                               data-duration="{{ service.duration }}"
+                                               data-name="{{ service.name }}">
+                                        <label class="form-check-label w-100" for="service_{{ service.id }}">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <h6 class="mb-1">{{ service.name }}</h6>
+                                                    {% if service.description %}
+                                                    <p class="text-muted small mb-1">{{ service.description }}</p>
+                                                    {% endif %}
+                                                </div>
+                                                <div class="text-end">
+                                                    <div class="text-warning fw-bold">€{{ "%.2f"|format(service.price) }}</div>
+                                                    <small class="text-muted">
+                                                        <i class="fas fa-clock"></i> {{ service.duration }}h
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 text-center">
+                                    <i class="fas fa-check-circle text-success fa-lg d-none selected-icon"></i>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Nessun servizio disponibile per questo professionista.
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Booking Summary -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-receipt"></i> Riepilogo Prenotazione
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="booking-summary">
+                            <div class="text-muted text-center py-3">
+                                <i class="fas fa-info-circle"></i>
+                                Seleziona uno o più servizi per vedere il riepilogo
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <div class="row">
+                                <div class="col-6">
+                                    <strong>Totale:</strong>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <strong class="text-warning">
+                                        <span id="total-price">€0.00</span>
+                                    </strong>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6">
+                                    <small class="text-muted">Durata stimata:</small>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <small class="text-muted">
+                                        <span id="total-duration">0</span> ore
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg w-100" id="submit-btn" disabled>
+                        <i class="fas fa-calendar-check"></i> Conferma Prenotazione
+                    </button>
+                    <div class="text-center mt-2">
+                        <small class="text-muted">
+                            * Riceverai una email di conferma dopo la prenotazione
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const serviceCheckboxes = document.querySelectorAll('.service-checkbox');
+    const bookingSummary = document.getElementById('booking-summary');
+    const totalPriceElement = document.getElementById('total-price');
+    const totalDurationElement = document.getElementById('total-duration');
+    const submitBtn = document.getElementById('submit-btn');
+
+    function getDiscount(serviceCount) {
+        if (serviceCount >= 4) return 15;
+        if (serviceCount >= 3) return 10;
+        if (serviceCount >= 2) return 5;
+        return 0;
+    }
+
+    function updateSummary() {
+        let selectedServices = [];
+        let totalPrice = 0;
+        let totalDuration = 0;
+
+        serviceCheckboxes.forEach(checkbox => {
+            if (checkbox.checked) {
+                const price = parseFloat(checkbox.dataset.price);
+                const duration = parseInt(checkbox.dataset.duration);
+                const serviceName = checkbox.dataset.name;
+                
+                totalPrice += price;
+                totalDuration += duration;
+
+                selectedServices.push({
+                    name: serviceName,
+                    price: price,
+                    duration: duration
+                });
+
+                // Show selected icon
+                const selectedIcon = checkbox.closest('.service-item').querySelector('.selected-icon');
+                selectedIcon.classList.remove('d-none');
+            } else {
+                // Hide selected icon
+                const selectedIcon = checkbox.closest('.service-item').querySelector('.selected-icon');
+                selectedIcon.classList.add('d-none');
+            }
+        });
+
+        // Calculate discount
+        const serviceCount = selectedServices.length;
+        const discountPercentage = getDiscount(serviceCount);
+        const originalPrice = totalPrice;
+        const discountAmount = (totalPrice * discountPercentage) / 100;
+        const finalPrice = totalPrice - discountAmount;
+
+        // Update summary
+        if (selectedServices.length > 0) {
+            let summaryHtml = '';
+            selectedServices.forEach(service => {
+                summaryHtml += `
+                    <div class="mb-2">
+                        <div class="row">
+                            <div class="col-8">
+                                <strong>${service.name}</strong>
+                            </div>
+                            <div class="col-4 text-end">
+                                <strong>€${service.price.toFixed(2)}</strong><br>
+                                <small class="text-muted">${service.duration}h</small>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            // Add discount info if applicable
+            if (discountPercentage > 0) {
+                summaryHtml += `
+                    <hr>
+                    <div class="bg-success text-white p-2 rounded mb-2">
+                        <div class="row">
+                            <div class="col-8">
+                                <i class="fas fa-gift"></i> <strong>Sconto ${discountPercentage}%</strong><br>
+                                <small>${serviceCount} servizi selezionati</small>
+                            </div>
+                            <div class="col-4 text-end">
+                                <strong>-€${discountAmount.toFixed(2)}</strong>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            bookingSummary.innerHTML = summaryHtml;
+            submitBtn.disabled = false;
+        } else {
+            bookingSummary.innerHTML = `
+                <div class="text-muted text-center py-3">
+                    <i class="fas fa-info-circle"></i>
+                    Seleziona uno o più servizi per vedere il riepilogo
+                </div>
+            `;
+            submitBtn.disabled = true;
+        }
+
+        // Update totals
+        if (discountPercentage > 0) {
+            totalPriceElement.innerHTML = `
+                <span class="text-decoration-line-through text-muted">€${originalPrice.toFixed(2)}</span><br>
+                <span class="text-success">€${finalPrice.toFixed(2)}</span>
+            `;
+        } else {
+            totalPriceElement.textContent = `€${finalPrice.toFixed(2)}`;
+        }
+        totalDurationElement.textContent = totalDuration;
+    }
+
+    // Add event listeners
+    serviceCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', updateSummary);
+    });
+
+    // Set minimum date to tomorrow
+    const dateInput = document.getElementById('booking_date');
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    dateInput.min = tomorrow.toISOString().split('T')[0];
+});
+</script>
+{% endblock %}

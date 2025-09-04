@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Home - QUOTES{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Hero Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="jumbotron bg-primary text-white rounded p-5 text-center">
+                <h1 class="display-4">
+                    <i class="fas fa-home"></i> Benvenuto in QUOTES
+                </h1>
+                <p class="lead">
+                    Il tuo sistema di fiducia per prenotare servizi professionali di qualità
+                </p>
+                <hr class="my-4">
+                <p>Prenota facilmente elettricisti, idraulici e altri professionisti qualificati</p>
+                <a class="btn btn-light btn-lg" href="{{ url_for('professionals') }}" role="button">
+                    <i class="fas fa-search"></i> Trova un Professionista
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-4">
+                <i class="fas fa-star"></i> Perché Scegliere QUOTES?
+            </h2>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-shield-alt fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Professionisti Verificati</h5>
+                    <p class="card-text">
+                        Tutti i nostri professionisti sono verificati e qualificati per garantire la massima qualità del servizio.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-clock fa-3x text-success mb-3"></i>
+                    <h5 class="card-title">Prenotazione Rapida</h5>
+                    <p class="card-text">
+                        Sistema di prenotazione online semplice e veloce. Ricevi conferma immediata via email.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-euro-sign fa-3x text-warning mb-3"></i>
+                    <h5 class="card-title">Prezzi Trasparenti</h5>
+                    <p class="card-text">
+                        Prezzi chiari e trasparenti senza costi nascosti. Scopri i servizi disponibili e i relativi costi.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Professionals Preview -->
+    {% if professionals %}
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-4">
+                <i class="fas fa-users"></i> I Nostri Professionisti
+            </h2>
+        </div>
+        {% for professional in professionals[:3] %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <i class="{{ professional.icon }} fa-3x" style="color: {{ professional.color }}"></i>
+                    </div>
+                    <h5 class="card-title text-center">{{ professional.name }}</h5>
+                    <p class="card-text">{{ professional.description or 'Professionista qualificato e esperto' }}</p>
+                    <div class="text-center">
+                        <small class="text-muted">
+                            <i class="fas fa-calendar"></i> 
+                            Disponibilità: {{ professional.availability_days }} giorni
+                        </small>
+                    </div>
+                </div>
+                <div class="card-footer text-center">
+                    <a href="{{ url_for('professional_detail', professional_id=professional.id) }}" class="btn btn-outline-primary">
+                        <i class="fas fa-eye"></i> Vedi Servizi
+                    </a>
+                    <a href="{{ url_for('booking', professional_id=professional.id) }}" class="btn btn-primary">
+                        <i class="fas fa-calendar-plus"></i> Prenota
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        
+        {% if professionals|length > 3 %}
+        <div class="col-12 text-center">
+            <a href="{{ url_for('professionals') }}" class="btn btn-secondary btn-lg">
+                <i class="fas fa-users"></i> Vedi Tutti i Professionisti
+            </a>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- How It Works -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-4">
+                <i class="fas fa-cogs"></i> Come Funziona
+            </h2>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="text-center">
+                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                    <span class="h4 mb-0">1</span>
+                </div>
+                <h5>Scegli il Professionista</h5>
+                <p class="text-muted">Cerca tra i nostri professionisti verificati quello più adatto alle tue esigenze.</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="text-center">
+                <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                    <span class="h4 mb-0">2</span>
+                </div>
+                <h5>Seleziona i Servizi</h5>
+                <p class="text-muted">Scegli i servizi di cui hai bisogno con prezzi chiari e trasparenti.</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="text-center">
+                <div class="bg-warning text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                    <span class="h4 mb-0">3</span>
+                </div>
+                <h5>Prenota Online</h5>
+                <p class="text-muted">Compila il modulo di prenotazione e scegli la data che preferisci.</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="text-center">
+                <div class="bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                    <span class="h4 mb-0">4</span>
+                </div>
+                <h5>Ricevi Conferma</h5>
+                <p class="text-muted">Il professionista ti contatterà per confermare i dettagli dell'intervento.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

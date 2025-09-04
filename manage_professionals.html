@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}Gestione Professionisti - QUOTES{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1>
+                <i class="fas fa-users-cog"></i> Gestione Professionisti
+            </h1>
+            <p class="text-muted">Visualizza e gestisci i professionisti registrati nel sistema</p>
+        </div>
+    </div>
+
+    <!-- Info Alert -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                <strong>Nota:</strong> Questa è una versione semplificata della gestione professionisti. 
+                In una versione completa, qui potresti aggiungere, modificare ed eliminare professionisti e i loro servizi.
+            </div>
+        </div>
+    </div>
+
+    <!-- Professionals List -->
+    {% if professionals %}
+    <div class="row">
+        {% for professional in professionals %}
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                            <i class="{{ professional.icon }} fa-2x me-3" style="color: {{ professional.color }}"></i>
+                            <div>
+                                <h5 class="mb-0">{{ professional.name }}</h5>
+                                <small class="text-muted">
+                                    Registrato il {{ professional.created_at.strftime('%d/%m/%Y') }}
+                                </small>
+                            </div>
+                        </div>
+                        <span class="badge bg-primary">
+                            {{ professional.services|length }} servizi
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">
+                        {{ professional.description or 'Nessuna descrizione disponibile' }}
+                    </p>
+                    
+                    <!-- Professional Stats -->
+                    <div class="row text-center mb-3">
+                        <div class="col-4">
+                            <div class="border-end">
+                                <h6 class="text-primary mb-0">{{ professional.availability_days }}</h6>
+                                <small class="text-muted">Giorni Disponibili</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="border-end">
+                                <h6 class="text-success mb-0">{{ professional.bookings|length }}</h6>
+                                <small class="text-muted">Prenotazioni Totali</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <h6 class="text-warning mb-0">{{ professional.services|length }}</h6>
+                            <small class="text-muted">Servizi Attivi</small>
+                        </div>
+                    </div>
+
+                    <!-- Services List -->
+                    {% if professional.services %}
+                    <div class="mb-3">
+                        <h6 class="text-primary">
+                            <i class="fas fa-tools"></i> Servizi Offerti:
+                        </h6>
+                        <div class="row">
+                            {% for service in professional.services %}
+                            <div class="col-md-6 mb-2">
+                                <div class="small">
+                                    <i class="fas fa-check text-success"></i>
+                                    {{ service.name }}
+                                    <span class="text-warning">
+                                        (€{{ "%.2f"|format(service.price) }})
+                                    </span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Recent Bookings -->
+                    {% if professional.bookings %}
+                    <div class="mb-3">
+                        <h6 class="text-primary">
+                            <i class="fas fa-calendar"></i> Prenotazioni Recenti:
+                        </h6>
+                        <div class="small">
+                            {% for booking in professional.bookings[-3:] %}
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span>
+                                    #{{ booking.id }} - {{ booking.customer.name }}
+                                </span>
+                                <div>
+                                    <span class="badge bg-{{ 'warning' if booking.status == 'pending' else 'success' if booking.status == 'confirmed' else 'info' }}">
+                                        {{ booking.status|title }}
+                                    </span>
+                                    <span class="text-muted ms-2">
+                                        {{ booking.booking_date.strftime('%d/%m') }}
+                                    </span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% if professional.bookings|length > 3 %}
+                            <div class="text-muted">
+                                ... e altre {{ professional.bookings|length - 3 }} prenotazioni
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <div class="row">
+                        <div class="col-4">
+                            <a href="{{ url_for('professional_detail', professional_id=professional.id) }}" 
+                               class="btn btn-outline-primary btn-sm w-100">
+                                <i class="fas fa-eye"></i> Dettagli
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="{{ url_for('booking', professional_id=professional.id) }}" 
+                               class="btn btn-outline-success btn-sm w-100">
+                                <i class="fas fa-calendar-plus"></i> Prenota
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <button class="btn btn-outline-secondary btn-sm w-100" disabled>
+                                <i class="fas fa-edit"></i> Modifica
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Summary Card -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie"></i> Riepilogo Sistema
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <h4 class="text-primary">{{ professionals|length }}</h4>
+                            <p class="text-muted mb-0">Professionisti Attivi</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h4 class="text-success">{{ professionals|sum(attribute='services')|length }}</h4>
+                            <p class="text-muted mb-0">Servizi Disponibili</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h4 class="text-warning">{{ professionals|sum(attribute='bookings')|length }}</h4>
+                            <p class="text-muted mb-0">Prenotazioni Totali</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h4 class="text-info">{{ (professionals|sum(attribute='availability_days') / professionals|length)|round(1) if professionals else 0 }}</h4>
+                            <p class="text-muted mb-0">Media Disponibilità</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- Empty State -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-users fa-4x text-muted mb-4"></i>
+                    <h4 class="text-muted">Nessun Professionista Registrato</h4>
+                    <p class="text-muted">
+                        Non ci sono professionisti nel sistema. I professionisti vengono aggiunti automaticamente 
+                        quando viene avviata l'applicazione per la prima volta.
+                    </p>
+                    <button onclick="window.location.reload()" class="btn btn-primary">
+                        <i class="fas fa-sync"></i> Ricarica Pagina
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Actions -->
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary me-3">
+                <i class="fas fa-arrow-left"></i> Torna alla Dashboard
+            </a>
+            <a href="{{ url_for('professionals') }}" class="btn btn-primary">
+                <i class="fas fa-eye"></i> Vista Cliente
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

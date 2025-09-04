@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Conferma Prenotazione #{{ booking.id }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <!-- Success Header -->
+            <div class="text-center mb-4">
+                <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                     style="width: 80px; height: 80px;">
+                    <i class="fas fa-check fa-2x"></i>
+                </div>
+                <h1 class="text-success">Prenotazione Confermata!</h1>
+                <p class="text-muted">La tua richiesta è stata ricevuta con successo</p>
+            </div>
+
+            <!-- Booking Details Card -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-receipt"></i> 
+                        Dettagli Prenotazione #{{ booking.id }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Customer Info -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">
+                                <i class="fas fa-user"></i> Informazioni Cliente
+                            </h6>
+                            <p class="mb-1"><strong>Nome:</strong> {{ booking.customer.name }}</p>
+                            <p class="mb-1"><strong>Email:</strong> {{ booking.customer.email }}</p>
+                            {% if booking.customer.phone %}
+                            <p class="mb-1"><strong>Telefono:</strong> {{ booking.customer.phone }}</p>
+                            {% endif %}
+                            {% if booking.customer.address %}
+                            <p class="mb-1"><strong>Indirizzo:</strong> {{ booking.customer.address }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary">
+                                <i class="fas fa-tools"></i> Professionista
+                            </h6>
+                            <div class="d-flex align-items-center">
+                                <i class="{{ booking.professional.icon }} fa-2x me-3" 
+                                   style="color: {{ booking.professional.color }}"></i>
+                                <div>
+                                    <p class="mb-1"><strong>{{ booking.professional.name }}</strong></p>
+                                    <p class="text-muted mb-0">{{ booking.professional.description or 'Professionista qualificato' }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Booking Info -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">
+                                <i class="fas fa-calendar"></i> Data e Stato
+                            </h6>
+                            <p class="mb-1">
+                                <strong>Data:</strong> 
+                                {{ booking.booking_date.strftime('%d/%m/%Y') }}
+                            </p>
+                            <p class="mb-1">
+                                <strong>Stato:</strong> 
+                                <span class="badge bg-warning">{{ booking.status|title }}</span>
+                            </p>
+                            <p class="mb-1">
+                                <strong>Prenotato il:</strong> 
+                                {{ booking.created_at.strftime('%d/%m/%Y alle %H:%M') }}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary">
+                                <i class="fas fa-info-circle"></i> Riepilogo
+                            </h6>
+                            <p class="mb-1">
+                                <strong>Durata totale:</strong> {{ booking.total_duration }} ore
+                            </p>
+                            <p class="mb-1">
+                                <strong>Totale:</strong> 
+                                <span class="text-warning h5">€{{ "%.2f"|format(booking.total_price) }}</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Services -->
+                    <div class="mb-4">
+                        <h6 class="text-primary">
+                            <i class="fas fa-list"></i> Servizi Prenotati
+                        </h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Servizio</th>
+                                        <th class="text-center">Quantità</th>
+                                        <th class="text-end">Prezzo Unitario</th>
+                                        <th class="text-end">Totale</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for booking_service in booking.booking_services %}
+                                    <tr>
+                                        <td>{{ booking_service.service.name }}</td>
+                                        <td class="text-center">{{ booking_service.quantity }}</td>
+                                        <td class="text-end">€{{ "%.2f"|format(booking_service.unit_price) }}</td>
+                                        <td class="text-end">€{{ "%.2f"|format(booking_service.total_price) }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot>
+                                    <tr class="table-primary">
+                                        <th colspan="3" class="text-end">Totale Generale:</th>
+                                        <th class="text-end">€{{ "%.2f"|format(booking.total_price) }}</th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Notes -->
+                    {% if booking.notes %}
+                    <div class="mb-4">
+                        <h6 class="text-primary">
+                            <i class="fas fa-sticky-note"></i> Note
+                        </h6>
+                        <div class="alert alert-light">
+                            {{ booking.notes }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Next Steps -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-arrow-right"></i> Prossimi Passi
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center mb-3">
+                            <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
+                                 style="width: 50px; height: 50px;">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <h6>Email Inviata</h6>
+                            <p class="small text-muted">Riceverai una conferma via email con tutti i dettagli</p>
+                        </div>
+                        <div class="col-md-4 text-center mb-3">
+                            <div class="bg-warning text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
+                                 style="width: 50px; height: 50px;">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                            <h6>Contatto Diretto</h6>
+                            <p class="small text-muted">Il professionista ti contatterà entro 24 ore</p>
+                        </div>
+                        <div class="col-md-4 text-center mb-3">
+                            <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
+                                 style="width: 50px; height: 50px;">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <h6>Conferma Orario</h6>
+                            <p class="small text-muted">Concorderete insieme l'orario esatto dell'intervento</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="text-center mb-5">
+                <a href="{{ url_for('index') }}" class="btn btn-secondary me-3">
+                    <i class="fas fa-home"></i> Torna alla Home
+                </a>
+                <a href="{{ url_for('professional_detail', professional_id=booking.professional_id) }}" class="btn btn-outline-primary">
+                    <i class="fas fa-eye"></i> Vedi Professionista
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

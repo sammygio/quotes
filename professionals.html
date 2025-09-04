@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Professionisti - QUOTES{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="text-center">
+                <i class="fas fa-users"></i> I Nostri Professionisti
+            </h1>
+            <p class="text-center text-muted">
+                Trova il professionista giusto per le tue esigenze
+            </p>
+        </div>
+    </div>
+
+    {% if professionals %}
+    <div class="row">
+        {% for professional in professionals %}
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 text-center">
+                            <i class="{{ professional.icon }} fa-4x mb-3" style="color: {{ professional.color }}"></i>
+                        </div>
+                        <div class="col-md-9">
+                            <h5 class="card-title">{{ professional.name }}</h5>
+                            <p class="card-text">
+                                {{ professional.description or 'Professionista qualificato e esperto' }}
+                            </p>
+                            
+                            <div class="mb-3">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar"></i> 
+                                    Disponibilità: {{ professional.availability_days }} giorni
+                                </small>
+                            </div>
+                            
+                            <!-- Services Preview -->
+                            {% if professional.services %}
+                            <div class="mb-3">
+                                <strong>Servizi principali:</strong>
+                                <ul class="list-unstyled mt-2">
+                                    {% for service in professional.services[:3] %}
+                                    <li class="mb-1">
+                                        <i class="fas fa-check text-success"></i>
+                                        {{ service.name }} - 
+                                        <strong class="text-warning">€{{ "%.2f"|format(service.price) }}</strong>
+                                        <small class="text-muted">({{ service.duration }}h)</small>
+                                    </li>
+                                    {% endfor %}
+                                    {% if professional.services|length > 3 %}
+                                    <li class="text-muted">
+                                        <small>... e altri {{ professional.services|length - 3 }} servizi</small>
+                                    </li>
+                                    {% endif %}
+                                </ul>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="row">
+                        <div class="col-6">
+                            <a href="{{ url_for('professional_detail', professional_id=professional.id) }}" 
+                               class="btn btn-outline-primary w-100">
+                                <i class="fas fa-eye"></i> Dettagli
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="{{ url_for('booking', professional_id=professional.id) }}" 
+                               class="btn btn-primary w-100">
+                                <i class="fas fa-calendar-plus"></i> Prenota
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="row">
+        <div class="col-12">
+            <div class="alert alert-info text-center">
+                <i class="fas fa-info-circle fa-2x mb-3"></i>
+                <h4>Nessun Professionista Disponibile</h4>
+                <p>Al momento non ci sono professionisti registrati nel sistema.</p>
+                <a href="{{ url_for('manage_professionals') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Aggiungi Professionista
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

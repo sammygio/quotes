@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}Sviluppatori - QUOTES{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <h1 class="display-4">
+                <i class="fas fa-code"></i> Il Nostro Team di Sviluppo
+            </h1>
+            <p class="lead text-muted">
+                Le persone che hanno reso possibile QUOTES
+            </p>
+            <hr class="w-25 mx-auto">
+        </div>
+    </div>
+
+    <!-- Developers Grid -->
+    <div class="row">
+        {% for developer in developers %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <!-- Avatar -->
+                    <div class="mb-3">
+                        <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                             style="width: 80px; height: 80px;">
+                            <i class="fas fa-user fa-2x"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Name -->
+                    <h5 class="card-title">{{ developer.name }}</h5>
+                    
+                    <!-- Role -->
+                    <p class="card-text text-muted">{{ developer.role }}</p>
+                    
+                    <!-- Skills Icons -->
+                    <div class="mb-3">
+                        {% if 'Frontend' in developer.role %}
+                            <i class="fab fa-html5 fa-lg text-danger me-2" title="HTML5"></i>
+                            <i class="fab fa-css3-alt fa-lg text-primary me-2" title="CSS3"></i>
+                            <i class="fab fa-js-square fa-lg text-warning me-2" title="JavaScript"></i>
+                        {% elif 'Backend' in developer.role %}
+                            <i class="fab fa-python fa-lg text-info me-2" title="Python"></i>
+                            <i class="fas fa-database fa-lg text-success me-2" title="Database"></i>
+                            <i class="fas fa-server fa-lg text-secondary me-2" title="Server"></i>
+                        {% elif 'Full Stack' in developer.role %}
+                            <i class="fab fa-python fa-lg text-info me-2" title="Python"></i>
+                            <i class="fab fa-js-square fa-lg text-warning me-2" title="JavaScript"></i>
+                            <i class="fas fa-database fa-lg text-success me-2" title="Database"></i>
+                        {% elif 'Designer' in developer.role %}
+                            <i class="fas fa-palette fa-lg text-danger me-2" title="Design"></i>
+                            <i class="fas fa-drafting-compass fa-lg text-info me-2" title="UX"></i>
+                            <i class="fas fa-eye fa-lg text-primary me-2" title="UI"></i>
+                        {% elif 'Architect' in developer.role %}
+                            <i class="fas fa-project-diagram fa-lg text-success me-2" title="Architecture"></i>
+                            <i class="fas fa-cogs fa-lg text-secondary me-2" title="Systems"></i>
+                            <i class="fas fa-shield-alt fa-lg text-warning me-2" title="Security"></i>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <small class="text-muted">
+                        <i class="fas fa-heart text-danger"></i> 
+                        Contribuisce al successo di QUOTES
+                    </small>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Team Description -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle"></i> Chi Siamo
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <p class="mb-3">
+                                Il team di sviluppo di QUOTES è composto da professionisti esperti e appassionati 
+                                che hanno unito le loro competenze per creare una piattaforma innovativa 
+                                per la prenotazione di servizi professionali.
+                            </p>
+                            <p class="mb-3">
+                                La nostra missione è semplificare l'incontro tra clienti e professionisti 
+                                qualificati, garantendo un'esperienza utente eccellente e affidabile.
+                            </p>
+                            <div class="row text-center">
+                                <div class="col-md-3 mb-2">
+                                    <div class="bg-primary text-white rounded p-2">
+                                        <i class="fas fa-code fa-2x mb-2"></i>
+                                        <p class="mb-0 small">Sviluppo</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <div class="bg-success text-white rounded p-2">
+                                        <i class="fas fa-paint-brush fa-2x mb-2"></i>
+                                        <p class="mb-0 small">Design</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <div class="bg-warning text-white rounded p-2">
+                                        <i class="fas fa-cogs fa-2x mb-2"></i>
+                                        <p class="mb-0 small">Architettura</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <div class="bg-info text-white rounded p-2">
+                                        <i class="fas fa-users fa-2x mb-2"></i>
+                                        <p class="mb-0 small">Collaborazione</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="bg-light rounded p-4">
+                                <i class="fas fa-rocket fa-4x text-primary mb-3"></i>
+                                <h6 class="text-primary">La Nostra Visione</h6>
+                                <p class="small text-muted">
+                                    Rendere accessibili i migliori servizi professionali 
+                                    attraverso la tecnologia moderna e l'attenzione al cliente.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Technologies Used -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tools"></i> Tecnologie Utilizzate
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-2 col-4 mb-3">
+                            <div class="p-3">
+                                <i class="fab fa-python fa-3x text-info mb-2"></i>
+                                <p class="small mb-0">Python Flask</p>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-4 mb-3">
+                            <div class="p-3">
+                                <i class="fab fa-bootstrap fa-3x text-primary mb-2"></i>
+                                <p class="small mb-0">Bootstrap</p>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-4 mb-3">
+                            <div class="p-3">
+                                <i class="fas fa-database fa-3x text-success mb-2"></i>
+                                <p class="small mb-0">PostgreSQL</p>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-4 mb-3">
+                            <div class="p-3">
+                                <i class="fab fa-html5 fa-3x text-danger mb-2"></i>
+                                <p class="small mb-0">HTML5</p>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-4 mb-3">
+                            <div class="p-3">
+                                <i class="fab fa-css3-alt fa-3x text-primary mb-2"></i>
+                                <p class="small mb-0">CSS3</p>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-4 mb-3">
+                            <div class="p-3">
+                                <i class="fab fa-js-square fa-3x text-warning mb-2"></i>
+                                <p class="small mb-0">JavaScript</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back to Home -->
+    <div class="row mt-4 mb-5">
+        <div class="col-12 text-center">
+            <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-home"></i> Torna alla Home
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

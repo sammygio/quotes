@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}{{ professional.name }} - QUOTES{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Professional Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-2 text-center">
+                            <i class="{{ professional.icon }} fa-5x" style="color: {{ professional.color }}"></i>
+                        </div>
+                        <div class="col-md-8">
+                            <h1 class="card-title">{{ professional.name }}</h1>
+                            <p class="card-text text-muted">
+                                {{ professional.description or 'Professionista qualificato e esperto' }}
+                            </p>
+                            <div class="mb-2">
+                                <i class="fas fa-calendar text-primary"></i>
+                                <strong>Disponibilità:</strong> {{ professional.availability_days }} giorni
+                            </div>
+                            <div class="text-muted">
+                                <small>
+                                    <i class="fas fa-clock"></i>
+                                    Registrato il {{ professional.created_at.strftime('%d/%m/%Y') }}
+                                </small>
+                            </div>
+                        </div>
+                        <div class="col-md-2 text-center">
+                            <a href="{{ url_for('booking', professional_id=professional.id) }}" 
+                               class="btn btn-primary btn-lg">
+                                <i class="fas fa-calendar-plus"></i><br>
+                                Prenota Ora
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Services Section -->
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4">
+                <i class="fas fa-tools"></i> Servizi Disponibili
+            </h2>
+        </div>
+        
+        {% if services %}
+        {% for service in services %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-wrench text-primary"></i>
+                        {{ service.name }}
+                    </h5>
+                    {% if service.description %}
+                    <p class="card-text">{{ service.description }}</p>
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <div class="row">
+                            <div class="col-6">
+                                <strong class="text-warning">
+                                    <i class="fas fa-euro-sign"></i>
+                                    €{{ "%.2f"|format(service.price) }}
+                                </strong>
+                            </div>
+                            <div class="col-6 text-end">
+                                <small class="text-muted">
+                                    <i class="fas fa-clock"></i>
+                                    {{ service.duration }} ore
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ url_for('booking', professional_id=professional.id) }}#service_{{ service.id }}" 
+                       class="btn btn-outline-primary w-100">
+                        <i class="fas fa-plus"></i> Aggiungi alla Prenotazione
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="col-12">
+            <div class="alert alert-warning text-center">
+                <i class="fas fa-exclamation-triangle fa-2x mb-3"></i>
+                <h4>Nessun Servizio Disponibile</h4>
+                <p>Al momento questo professionista non ha servizi configurati.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Call to Action -->
+    {% if services %}
+    <div class="row mt-5">
+        <div class="col-12 text-center">
+            <div class="alert alert-info">
+                <h4>
+                    <i class="fas fa-phone"></i> Pronto a Prenotare?
+                </h4>
+                <p>Seleziona i servizi di cui hai bisogno e prenota il tuo appuntamento</p>
+                <a href="{{ url_for('booking', professional_id=professional.id) }}" 
+                   class="btn btn-primary btn-lg">
+                    <i class="fas fa-calendar-plus"></i> Prenota i Servizi
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
